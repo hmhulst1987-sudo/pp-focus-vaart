@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#705E4C"/>
+<script>if(localStorage.getItem('focusvaart-theme')==='dark')document.documentElement.classList.add('dark');</script>
+<title>Focus Vaart – PixelPiraterij</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        primary: "var(--primary)",
+        "primary-dark": "var(--primary-dark)",
+        surface: "var(--surface)",
+        background: "var(--background)",
+        "surface-container": "var(--surface-container)",
+        "outline-variant": "var(--outline-variant)",
+        "on-surface": "var(--on-surface)",
+        "on-surface-variant": "var(--on-surface-variant)",
+        error: "var(--error)",
+        warning: "var(--warning)",
+        success: "var(--success)",
+      },
+      fontFamily: { sans: ["Lexend", "sans-serif"] },
+      borderRadius: { "2xl": "16px" }
+    }
+  }
+}
+</script>
+<style>
+  :root {
+    --primary: #705E4C;
+    --primary-dark: #5a4b3d;
+    --surface: #F1EDE3;
+    --background: #FDFBF7;
+    --surface-container: #ece6e0;
+    --outline-variant: #d1c4ba;
+    --on-surface: #1d1b1a;
+    --on-surface-variant: #605e57;
+    --error: #ba1a1a;
+    --warning: #e8a000;
+    --success: #386a1f;
+  }
+  html.dark {
+    --primary: #d1c4ba;
+    --primary-dark: #ece6e0;
+    --surface: #2d2621;
+    --background: #1a1614;
+    --surface-container: #3d352e;
+    --outline-variant: #5a4b3d;
+    --on-surface: #FDFBF7;
+    --on-surface-variant: #a69b91;
+  }
+
+  body { font-family: 'Lexend', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+  .page { display: none; }
+  .page.active { display: flex; flex-direction: column; min-height: 100dvh; }
+
+  /* Toggle */
+  .toggle { position: relative; display: inline-block; width: 48px; height: 26px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; inset: 0; background: #d1c4ba; border-radius: 999px; transition: .3s; cursor: pointer; }
+  .toggle-slider:before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: .3s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+  input:checked + .toggle-slider { background: #705E4C; }
+  input:checked + .toggle-slider:before { transform: translateX(22px); }
+
+  @keyframes slide-up { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .slide-up { animation: slide-up 0.25s ease-out; }
+
+  /* Onboarding Overlay */
+  #onboarding-overlay { position: fixed; inset: 0; background: var(--background); z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease, visibility 0.5s ease; }
+  .onboarding-slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; opacity: 0; transition: opacity 0.5s ease, transform 0.5s ease; transform: translateY(20px); pointer-events: none; text-align: center; }
+  .onboarding-slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .animate-float { animation: float 4s ease-in-out infinite; }
+
+/* ── HIGH-END CRAFT LAYER ─────────────────────────── */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 300;
+  pointer-events: none; touch-action: none; opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+.card-shell {
+  padding: 5px; border-radius: 1.375rem;
+  background: var(--surface-container, #f3edea);
+  border: 1px solid color-mix(in srgb, var(--outline-variant, #d1c4ba) 55%, transparent);
+  box-shadow: 0 1px 2px rgba(61,54,46,0.03), 0 4px 12px rgba(61,54,46,0.06), 0 16px 40px rgba(61,54,46,0.04);
+}
+html.dark .card-shell {
+  box-shadow: 0 1px 2px rgba(0,0,0,0.25), 0 4px 12px rgba(0,0,0,0.18), 0 16px 40px rgba(0,0,0,0.12);
+}
+.card-core {
+  border-radius: calc(1.375rem - 5px);
+  background: var(--surface, #F1EDE3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+  padding: 1.25rem;
+}
+html.dark .card-core { box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 3px 10px 3px 8px; border-radius: 999px;
+  background: var(--surface-container, #f3edea); color: var(--on-surface-variant, #605e57);
+  border: 1px solid var(--outline-variant, #d1c4ba); margin-bottom: 10px;
+}
+@keyframes enter-up {
+  from { transform: translateY(18px); opacity: 0; filter: blur(5px); }
+  to   { transform: translateY(0);    opacity: 1; filter: blur(0); }
+}
+.enter-up   { animation: enter-up 0.55s cubic-bezier(0.23,1,0.32,1) both; }
+.enter-up-1 { animation-delay: 55ms; }
+.enter-up-2 { animation-delay: 110ms; }
+.enter-up-3 { animation-delay: 170ms; }
+.enter-up-4 { animation-delay: 240ms; }
+.btn-icon-circle {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: transform 200ms cubic-bezier(0.23,1,0.32,1);
+}
+html.dark .btn-icon-circle { background: rgba(255,255,255,0.1); }
+button:hover .btn-icon-circle { transform: scale(1.1) translate(1px,-1px); }
+#bottom-nav-island {
+  background: var(--surface, #F1EDE3);
+  border: 1px solid var(--outline-variant, #d1c4ba); border-radius: 2rem;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 16px rgba(61,54,46,0.1), 0 16px 48px rgba(61,54,46,0.08);
+  padding: 6px;
+}
+html.dark #bottom-nav-island {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 16px rgba(0,0,0,0.3), 0 16px 48px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+
+<body class="bg-background text-on-surface">
+
+<!-- HEADER -->
+<header class="bg-background sticky top-0 z-40 w-full px-6 h-14 flex justify-between items-center border-b border-outline-variant/30 max-w-2xl mx-auto">
+  <div class="flex items-center gap-2">
+    <div class="w-8 h-8 bg-primary rounded-xl flex items-center justify-center">
+      <span class="material-symbols-outlined text-white text-lg fill">sailing</span>
+    </div>
+    <span class="font-bold text-primary text-lg">Focus Vaart</span>
+  </div>
+  <div class="flex items-center gap-1">
+    <button id="pro-badge" onclick="showProModal()" style="display:none;align-items:center;gap:4px;background:var(--primary,#705E4C);color:white;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:none;cursor:pointer">
+      <span class="material-symbols-outlined fill" style="font-size:14px">workspace_premium</span> Pro
+    </button>
+    <button id="upgrade-btn" onclick="showProModal()" style="font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--outline-variant,#d1c4ba);background:transparent;color:var(--primary,#705E4C);cursor:pointer">
+      Upgrade
+    </button>
+    <button onclick="showPage('instellingen')" class="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-surface transition-colors text-primary">
+      <span class="material-symbols-outlined">settings</span>
+    </button>
+  </div>
+</header>
+
+<!-- ===== PAGE: TIMER ===== -->
+<div id="page-timer" class="page active">
+  <main class="flex-grow flex flex-col items-center w-full max-w-2xl mx-auto px-5 pt-6 pb-32 gap-6 relative z-10">
+    <div class="text-center space-y-1 w-full enter-up">
+      <span class="eyebrow"><span class="material-symbols-outlined fill" style="font-size:10px">timer</span>FOCUS</span>
+      <h1 class="text-2xl font-bold text-primary text-left">Timer</h1>
+      <p class="text-on-surface-variant text-sm mt-1 text-left">Blijf gefocust op je werk.</p>
+    </div>
+
+    <!-- Timer Presets -->
+    <div class="flex items-center justify-center gap-2 bg-surface p-2 rounded-full w-full max-w-sm mt-4">
+      <button class="flex-1 py-2 px-4 rounded-full bg-primary text-white font-semibold text-sm shadow-sm transition-all duration-200">
+        Pomodoro
+      </button>
+      <button class="flex-1 py-2 px-4 rounded-full text-on-surface-variant hover:bg-surface-container font-semibold text-sm transition-all duration-200">
+        Korte Pauze
+      </button>
+      <button class="flex-1 py-2 px-4 rounded-full text-on-surface-variant hover:bg-surface-container font-semibold text-sm transition-all duration-200 hidden sm:block">
+        Lange Pauze
+      </button>
+    </div>
+
+    <!-- Circular Progress Timer -->
+    <div class="relative w-72 h-72 sm:w-80 sm:h-80 my-6 flex items-center justify-center enter-up enter-up-1">
+      <svg class="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+        <circle class="stroke-outline-variant" cx="50" cy="50" fill="none" r="46" stroke-width="2"></circle>
+        <circle class="stroke-primary" cx="50" cy="50" fill="none" r="46" stroke-dasharray="289" stroke-dashoffset="72" stroke-linecap="round" stroke-width="4"></circle>
+      </svg>
+      <div class="text-center z-10 flex flex-col items-center">
+        <span class="text-6xl font-bold text-primary" style="line-height: 1;">25:00</span>
+        <span class="text-sm font-semibold text-on-surface-variant mt-2">Focus Sessie</span>
+      </div>
+    </div>
+
+    <!-- Play/Pause Controls -->
+    <div class="flex items-center justify-center gap-4 enter-up enter-up-2">
+      <button class="w-12 h-12 rounded-full bg-surface text-on-surface-variant flex items-center justify-center hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined">replay</span>
+      </button>
+      <button class="w-20 h-20 rounded-full bg-primary text-white flex items-center justify-center shadow-sm hover:bg-primary-dark transition-colors flex items-center justify-between group">
+        <span class="material-symbols-outlined text-[32px] fill">play_arrow</span>
+      </button>
+      <button class="w-12 h-12 rounded-full bg-surface text-on-surface-variant flex items-center justify-center hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined">stop</span>
+      </button>
+    </div>
+
+    <!-- Pro Upgrade -->
+    <div class="ad-banner w-full mt-6 enter-up enter-up-3">
+      <div class="card-shell w-full cursor-pointer" onclick="showProModal()">
+        <div class="card-core flex items-center justify-between group">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined fill">workspace_premium</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-primary">Ontgrendel Pro Vaart</h3>
+              <p class="text-xs text-on-surface-variant mt-0.5">Exclusieve thema's & geluiden</p>
+            </div>
+          </div>
+          <div class="btn-icon-circle"><span class="material-symbols-outlined fill text-[18px]">arrow_forward</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== PAGE: STOPWATCH ===== -->
+<div id="page-stopwatch" class="page">
+  <main class="flex-grow w-full max-w-2xl mx-auto px-5 pt-6 pb-32 flex flex-col gap-6">
+    <div class="enter-up">
+      <span class="eyebrow"><span class="material-symbols-outlined fill" style="font-size:10px">bar_chart</span>STATISTIEKEN</span>
+      <h1 class="text-2xl font-bold text-primary">Stopwatch</h1>
+      <p class="text-on-surface-variant text-sm mt-1">Houd de tijd nauwkeurig bij.</p>
+    </div>
+
+    <div class="card-shell flex-1 enter-up enter-up-1">
+    <section class="card-core flex flex-col min-h-[400px]">
+      <div class="flex flex-col items-center justify-center flex-grow py-8">
+        <div class="text-[64px] leading-[72px] font-bold text-primary mb-4 tracking-tighter tabular-nums">
+          00:14.32
+        </div>
+        <div class="text-on-surface-variant text-sm font-semibold bg-white/50 px-4 py-1.5 rounded-full mb-8">
+          Ronde 3
+        </div>
+
+        <div class="flex gap-4 w-full justify-center">
+          <button class="bg-transparent border-2 border-primary text-primary font-bold rounded-xl py-3 px-6 flex-1 max-w-[140px] transition-all duration-200 hover:bg-primary/5">
+            Ronde
+          </button>
+          <button class="bg-primary text-white font-bold rounded-xl py-3 px-6 flex-1 max-w-[140px] transition-all duration-200 shadow-sm hover:bg-primary-dark">
+            Stop
+          </button>
+        </div>
+      </div>
+
+      <!-- Lap List -->
+      <div class="mt-4 border-t border-outline-variant/30 pt-4">
+        <ul class="space-y-1 overflow-y-auto max-h-[200px] pr-2">
+          <li class="flex justify-between items-center py-2 text-on-surface-variant text-sm border-b border-outline-variant/20">
+            <span>Ronde 3</span>
+            <span class="font-mono tabular-nums">00:04.12</span>
+          </li>
+          <li class="flex justify-between items-center py-2 text-on-surface-variant text-sm border-b border-outline-variant/20">
+            <span>Ronde 2</span>
+            <span class="font-mono tabular-nums">00:05.00</span>
+          </li>
+          <li class="flex justify-between items-center py-2 text-on-surface-variant text-sm">
+            <span>Ronde 1</span>
+            <span class="font-mono tabular-nums">00:05.20</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+    </div>
+  </main>
+</div>
+
+<!-- ===== PAGE: WEKKERS ===== -->
+<div id="page-wekkers" class="page">
+  <main class="flex-grow w-full max-w-2xl mx-auto px-5 pt-6 pb-32 flex flex-col gap-6">
+    <div class="flex items-center justify-between enter-up">
+      <div>
+        <span class="eyebrow"><span class="material-symbols-outlined fill" style="font-size:10px">settings</span>INSTELLINGEN</span>
+        <h1 class="text-2xl font-bold text-primary">Wekkers</h1>
+        <p class="text-on-surface-variant text-sm mt-1">Word rustig wakker.</p>
+      </div>
+      <button class="bg-primary/10 hover:bg-primary/20 text-primary font-bold text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition-colors">
+        <span class="material-symbols-outlined text-lg">add</span>
+        Voeg toe
+      </button>
+    </div>
+
+    <!-- Alarms List -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Active Alarm Card -->
+      <div class="card-shell enter-up enter-up-1"><div class="card-core flex flex-col justify-between" style="min-height:140px">
+        <div class="flex justify-between items-start">
+          <div class="flex flex-col">
+            <span class="text-[40px] leading-[1.1] font-bold text-primary tracking-tight tabular-nums">06:30</span>
+            <span class="text-sm text-on-surface-variant mt-1">Werkdagen</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="mt-6 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary fill text-lg">wb_sunny</span>
+          <span class="text-sm font-semibold text-primary">Ochtendritueel</span>
+        </div>
+      </div></div>
+
+      <!-- Inactive Alarm Card -->
+      <div class="card-shell enter-up enter-up-2 opacity-75 hover:opacity-100 transition-opacity"><div class="card-core flex flex-col justify-between" style="min-height:140px">
+        <div class="flex justify-between items-start">
+          <div class="flex flex-col">
+            <span class="text-[40px] leading-[1.1] font-bold text-on-surface-variant tracking-tight tabular-nums">08:00</span>
+            <span class="text-sm text-on-surface-variant mt-1">Weekend</span>
+          </div>
+          <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="mt-6 flex items-center gap-2">
+          <span class="material-symbols-outlined text-on-surface-variant text-lg">fitness_center</span>
+          <span class="text-sm font-semibold text-on-surface-variant">Weekend Workout</span>
+        </div>
+      </div></div>
+
+      <!-- Active Alarm Card 2 -->
+      <div class="card-shell enter-up enter-up-3"><div class="card-core flex flex-col justify-between" style="min-height:140px">
+        <div class="flex justify-between items-start">
+          <div class="flex flex-col">
+            <span class="text-[40px] leading-[1.1] font-bold text-primary tracking-tight tabular-nums">14:15</span>
+            <span class="text-sm text-on-surface-variant mt-1">Vandaag</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="mt-6 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary fill text-lg">coffee</span>
+          <span class="text-sm font-semibold text-primary">Focus Pauze</span>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- Sleep Schedule Suggestion Card -->
+    <div class="bg-primary/5 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-primary/20 mt-2 slide-up" style="animation-delay: 0.15s">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-white/80 dark:bg-black/20 flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-primary">bedtime</span>
+        </div>
+        <div>
+          <h3 class="font-bold text-primary">Optimaal slaapmoment</h3>
+          <p class="text-sm text-on-surface-variant mt-0.5">Slaap rond 22:30 voor je wekker van 06:30.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== PAGE: INSTELLINGEN ===== -->
+<div id="page-instellingen" class="page">
+  <main class="flex-grow w-full max-w-2xl mx-auto px-5 pt-6 pb-32 flex flex-col gap-5">
+    <h1 class="text-2xl font-bold text-primary">Instellingen</h1>
+
+    <div class="bg-surface rounded-2xl divide-y divide-outline-variant/40">
+      <div class="p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-primary">dark_mode</span>
+          <span class="text-sm font-semibold text-on-surface">Donkere modus</span>
+        </div>
+        <label class="toggle"><input type="checkbox" id="toggle-darkmode" onchange="toggleDarkMode(this.checked)"/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-primary">notifications_active</span>
+          <span class="text-sm font-semibold text-on-surface">Geluid aan</span>
+        </div>
+        <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+
+    <div class="bg-surface rounded-2xl border border-outline-variant/40 p-5 text-center mt-4">
+      <div class="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-3">
+        <span class="material-symbols-outlined text-white text-3xl fill">sailing</span>
+      </div>
+      <p class="font-bold text-primary">Focus Vaart</p>
+      <p class="text-xs text-on-surface-variant mt-1">v1.0 · Gemaakt door PixelPiraterij</p>
+      <a href="https://pixelpiraterij.nl" target="_blank" class="text-xs text-primary hover:underline mt-2 block">pixelpiraterij.nl</a>
+    </div>
+  </main>
+</div>
+
+
+<!-- ===== ONBOARDING ===== -->
+<div id="onboarding-overlay">
+
+  <div class="onboarding-slide active" id="obs-0">
+    <div class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-8 animate-float">
+      <span class="material-symbols-outlined text-[48px] text-primary fill">timer</span>
+    </div>
+    <h2 class="text-3xl font-bold text-primary mb-4">Blijf Gefocust</h2>
+    <p class="text-on-surface-variant text-lg max-w-sm">Gebruik de timer om productief te werken.</p>
+  </div>
+  <div class="onboarding-slide" id="obs-1">
+    <div class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-8 animate-float" style="animation-delay: 0.5s;">
+      <span class="material-symbols-outlined text-[48px] text-primary fill">stopwatch</span>
+    </div>
+    <h2 class="text-3xl font-bold text-primary mb-4">Tijd Bijhouden</h2>
+    <p class="text-on-surface-variant text-lg max-w-sm">Meet precies hoelang je aan een taak werkt.</p>
+  </div>
+  <div class="onboarding-slide" id="obs-2">
+    <div class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-8 animate-float" style="animation-delay: 1.0s;">
+      <span class="material-symbols-outlined text-[48px] text-primary fill">alarm</span>
+    </div>
+    <h2 class="text-3xl font-bold text-primary mb-4">Word Rustig Wakker</h2>
+    <p class="text-on-surface-variant text-lg max-w-sm">Stel slimme wekkers in voor een goed ritme.</p>
+  </div>
+  <div class="absolute bottom-12 left-0 w-full px-8 flex flex-col items-center gap-6">
+    <div class="flex gap-2">
+      <div class="w-2 h-2 rounded-full bg-primary transition-all duration-300" id="ob-dot-0"></div>
+      <div class="w-2 h-2 rounded-full bg-outline-variant transition-all duration-300" id="ob-dot-1"></div>
+      <div class="w-2 h-2 rounded-full bg-outline-variant transition-all duration-300" id="ob-dot-2"></div>
+    </div>
+    <button onclick="nextOnboarding()" id="ob-btn" class="w-full max-w-xs bg-primary text-white font-bold py-4 rounded-xl shadow-lg hover:bg-primary-dark transition-all active:scale-95">
+      Volgende
+    </button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 flex justify-center px-4 pb-5 pt-2 pointer-events-none">
+  <div id="bottom-nav-island" class="pointer-events-auto flex items-center gap-1 w-full max-w-xs justify-around backdrop-blur-xl">
+    <button onclick="showPage('timer')" data-page="timer"
+      class="nav-btn flex flex-col items-center gap-1 px-5 py-2.5 rounded-[1.5rem] transition-all active:scale-90">
+      <span class="material-symbols-outlined text-2xl">timer</span>
+      <span class="text-[11px] font-semibold">Timer</span>
+    </button>
+    <button onclick="showPage('stopwatch')" data-page="stopwatch"
+      class="nav-btn flex flex-col items-center gap-1 px-5 py-2.5 rounded-[1.5rem] transition-all active:scale-90">
+      <span class="material-symbols-outlined text-2xl">stopwatch</span>
+      <span class="text-[11px] font-semibold">Stopwatch</span>
+    </button>
+    <button onclick="showPage('wekkers')" data-page="wekkers"
+      class="nav-btn flex flex-col items-center gap-1 px-5 py-2.5 rounded-[1.5rem] transition-all active:scale-90">
+      <span class="material-symbols-outlined text-2xl">alarm</span>
+      <span class="text-[11px] font-semibold">Wekkers</span>
+    </button>
+  </div>
+</nav>
+
+<!-- PRO MODAL -->
+<div id="pro-modal" class="fixed inset-0 z-[100] flex items-end pointer-events-none" aria-hidden="true">
+  <div id="pro-backdrop" class="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300" onclick="closeProModal()"></div>
+  <div id="pro-sheet" class="relative w-full max-w-lg mx-auto rounded-t-3xl px-6 pt-6 pb-10 translate-y-full transition-transform duration-300 shadow-2xl border-t" style="background:var(--surface,#F1EDE3);border-color:var(--outline-variant,#d1c4ba)">
+    <div class="w-10 h-1 rounded-full mx-auto mb-6" style="background:var(--outline-variant,#d1c4ba)"></div>
+    <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm" style="background:var(--primary,#705E4C)">
+      <span class="material-symbols-outlined text-white text-3xl fill">workspace_premium</span>
+    </div>
+    <h2 class="text-2xl font-bold text-center mb-1" style="color:var(--on-surface,#1d1b1a)">Focus Vaart Pro</h2>
+    <p class="text-center text-sm mb-6" style="color:var(--on-surface-variant,#605e57)">Eenmalig <strong style="color:var(--on-surface,#1d1b1a)">€2,99</strong> · Geen abonnement</p>
+    <div class="flex flex-col gap-3 mb-7">
+      <div class="flex items-center gap-3"><span class="material-symbols-outlined fill" style="color:var(--primary,#705E4C)">check_circle</span><span class="text-sm" style="color:var(--on-surface,#1d1b1a)">Aangepaste sessietijden</span></div>
+      <div class="flex items-center gap-3"><span class="material-symbols-outlined fill" style="color:var(--primary,#705E4C)">check_circle</span><span class="text-sm" style="color:var(--on-surface,#1d1b1a)">Statistieken & inzichten</span></div>
+      <div class="flex items-center gap-3"><span class="material-symbols-outlined fill" style="color:var(--primary,#705E4C)">check_circle</span><span class="text-sm" style="color:var(--on-surface,#1d1b1a)">Geen advertenties</span></div>
+      <div class="flex items-center gap-3"><span class="material-symbols-outlined fill" style="color:var(--primary,#705E4C)">check_circle</span><span class="text-sm" style="color:var(--on-surface,#1d1b1a)">Geluidsthema's</span></div>
+    </div>
+    <button onclick="unlockPro()" class="w-full text-white font-bold h-[52px] rounded-2xl flex items-center justify-center gap-2 active:scale-95 transition-transform duration-150 mb-3 text-base shadow-sm" style="background:var(--primary,#705E4C)">
+      <span class="material-symbols-outlined fill">workspace_premium</span> Pro Activeren · €2,99
+    </button>
+    <button onclick="closeProModal()" class="w-full text-sm py-3" style="color:var(--on-surface-variant,#605e57)">Niet nu</button>
+  </div>
+</div>
+
+<script>
+
+// ===== PRO =====
+function isPro() { return localStorage.getItem('focusvaart-pro') === 'true'; }
+function showProModal() {
+  const m = document.getElementById('pro-modal');
+  m.classList.remove('pointer-events-none'); m.setAttribute('aria-hidden','false');
+  document.getElementById('pro-backdrop').style.opacity = '1';
+  document.getElementById('pro-sheet').style.transform = 'translateY(0)';
+}
+function closeProModal() {
+  document.getElementById('pro-backdrop').style.opacity = '0';
+  document.getElementById('pro-sheet').style.transform = 'translateY(100%)';
+  setTimeout(() => { const m=document.getElementById('pro-modal'); m.classList.add('pointer-events-none'); m.setAttribute('aria-hidden','true'); }, 320);
+}
+function unlockPro() {
+  localStorage.setItem('focusvaart-pro','true');
+  closeProModal();
+  setTimeout(() => { refreshProUI(); showToast('Pro geactiveerd! Welkom bij Focus Vaart Pro.'); }, 350);
+}
+function refreshProUI() {
+  const pro = isPro();
+  document.querySelectorAll('.ad-banner').forEach(el => { el.style.display = pro ? 'none' : ''; });
+  const badge = document.getElementById('pro-badge');
+  const upgradeBtn = document.getElementById('upgrade-btn');
+  if (badge) badge.style.display = pro ? 'flex' : 'none';
+  if (upgradeBtn) upgradeBtn.style.display = pro ? 'none' : '';
+}
+
+// ===== ONBOARDING =====
+let currentSlide = 0;
+const totalSlides = 3;
+const appKey = 'focus-vaart-app-onboarding';
+
+function nextOnboarding() {
+  document.getElementById(`obs-${currentSlide}`).classList.remove('active');
+  document.getElementById(`ob-dot-${currentSlide}`).classList.remove('bg-primary');
+  document.getElementById(`ob-dot-${currentSlide}`).classList.add('bg-outline-variant');
+  
+  currentSlide++;
+  
+  if (currentSlide < totalSlides) {
+    document.getElementById(`obs-${currentSlide}`).classList.add('active');
+    document.getElementById(`ob-dot-${currentSlide}`).classList.add('bg-primary');
+    document.getElementById(`ob-dot-${currentSlide}`).classList.remove('bg-outline-variant');
+    
+    if (currentSlide === totalSlides - 1) {
+      document.getElementById('ob-btn').innerText = "Aan de slag!";
+    }
+  } else {
+    // Finish onboarding
+    document.getElementById('onboarding-overlay').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('onboarding-overlay').style.display = 'none';
+    }, 500);
+    localStorage.setItem(appKey, 'seen');
+  }
+}
+
+function checkOnboarding() {
+  if (localStorage.getItem(appKey) === 'seen') {
+    document.getElementById('onboarding-overlay').style.display = 'none';
+  }
+}
+
+checkOnboarding();
+
+
+// ===== STATE =====
+const settings = JSON.parse(localStorage.getItem('focus-settings') || '{"darkmode":false}');
+
+// ===== NAV =====
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const active = btn.dataset.page === page;
+    btn.classList.toggle('bg-primary', active);
+    btn.classList.toggle('text-white', active);
+    btn.classList.toggle('text-on-surface-variant', !active);
+    
+    // Toggle fill style for icons
+    const icon = btn.querySelector('.material-symbols-outlined');
+    if (icon) {
+      if (active) icon.classList.add('fill');
+      else icon.classList.remove('fill');
+    }
+  });
+
+  if (page === 'instellingen') loadSettings();
+  window.scrollTo(0, 0);
+}
+
+// ===== SETTINGS =====
+function saveSetting(key, value) {
+  settings[key] = value;
+  localStorage.setItem('focus-settings', JSON.stringify(settings));
+}
+
+function loadSettings() {
+  const toggleDark = document.getElementById('toggle-darkmode');
+  if (toggleDark) toggleDark.checked = settings.darkmode === true;
+  applyDarkMode();
+}
+
+function toggleDarkMode(enabled) {
+  saveSetting('darkmode', enabled);
+  localStorage.setItem('focusvaart-theme', enabled ? 'dark' : 'light');
+  applyDarkMode();
+}
+
+function applyDarkMode() {
+  if (settings.darkmode) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#574636;color:white;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:500;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.opacity = '1';
+  setTimeout(() => { t.style.opacity = '0'; }, 2500);
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  applyDarkMode();
+  showPage('timer');
+  loadSettings();
+  refreshProUI();
+});
+</script>
+</body>
+</html>
